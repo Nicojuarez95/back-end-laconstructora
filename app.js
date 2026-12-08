@@ -1,20 +1,20 @@
-import express from 'express'
-import 'dotenv/config.js'
-import './config/database.js'
-import indexRouter from './routes/index.js'
-import path from 'path';
-import { __dirname } from './utils.js'
-import cors from "cors"
+import express from 'express';
+import cors from 'cors';
+import 'dotenv/config';
+import apiRouter from './routes/index.js';
+import { errorHandler } from './lib/http.js';
 
-let app = express();
+const app = express();
 
-app.set('views', path.join(__dirname, 'views'));
-app.set('view engine', 'ejs');
+// CORS: si CORS_ORIGIN está definido (lista separada por comas) se restringe a esos orígenes
+const origins = (process.env.CORS_ORIGIN || '').split(',').map((s) => s.trim()).filter(Boolean);
+app.use(cors(origins.length ? { origin: origins } : {}));
+app.use(express.json({ limit: '1mb' }));
+app.disable('x-powered-by');
 
-app.use(express.json());
-app.use(cors())
+app.get('/', (_req, res) => res.json({ app: 'La Constructora API', version: '2.0.0' }));
+app.use('/api', apiRouter);
+app.use((_req, res) => res.status(404).json({ message: 'Ruta no encontrada.' }));
+app.use(errorHandler);
 
-app.use('/api', indexRouter);
-
-export default app
-
+export default app;
